@@ -1,0 +1,34 @@
+package com.vivek.lab.exception;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.LocalDateTime;
+import java.util.Map;
+
+/**
+ * Standardized API error response payload returned across all REST endpoints.
+ * Ensures clients receive a predictable JSON structure instead of raw stack traces.
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL) // Omits null fields (e.g., validationErrors during a 404) from JSON output
+public class ApiErrorResponse {
+
+    private final LocalDateTime timestamp;
+    private final int status;
+    private final String errorCode;
+    private final String message;
+    private final Map<String, String> validationErrors;
+
+    public ApiErrorResponse(int status, String errorCode, String message, Map<String, String> validationErrors) {
+        this.timestamp = LocalDateTime.now(); // Captures exact server time when the error occurred
+        this.status = status;
+        this.errorCode = errorCode;
+        this.message = message;
+        this.validationErrors = validationErrors;
+    }
+
+    // Getters are required by Jackson to serialize this object into JSON
+    public LocalDateTime getTimestamp() { return timestamp; }
+    public int getStatus() { return status; }
+    public String getErrorCode() { return errorCode; }
+    public String getMessage() { return message; }
+    public Map<String, String> getValidationErrors() { return validationErrors; }
+}
