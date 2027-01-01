@@ -1,0 +1,44 @@
+package com.vivek.lab.exception;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/**
+ * Slice test verifying HTTP status codes and JSON error structure
+ * without starting a full HTTP server.
+ */
+@WebMvcTest(controllers = {ProductController.class, GlobalExceptionHandler.class})
+class GlobalExceptionHandlerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void shouldReturn404WithCustomErrorCodeWhenProductNotFound() throws Exception {
+        mockMvc.perform(get("/api/products/0"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.errorCode").value("PRODUCT_NOT_FOUND"))
+                .andExpect(jsonPath("$.validationErrors").doesNotExist()); // Verified omitted by @JsonInclude
+    }
+
+    @Test
+    void shouldReturn400WithFieldErrorsWhenPayloadIsInvalid() throws Exception {
+        String invalidJson = "{\"name\": \"\", \"price\": 0}";
+
+        mockMvc.perform(post("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.validationErrors.name").value("Product name must not be blank"))
+                .andExpect(jsonPath("$.validationErrors.price").value("Product price must be at least 1"));
+    }
+}
