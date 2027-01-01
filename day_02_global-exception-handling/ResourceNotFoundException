@@ -1,0 +1,19 @@
+package com.vivek.lab.exception;
+
+/**
+ * Custom unchecked exception thrown when a requested domain entity does not exist.
+ * Carries an internal business errorCode for easier log tracing and client handling.
+ */
+public class ResourceNotFoundException extends RuntimeException {
+
+    private final String errorCode;
+
+    public ResourceNotFoundException(String message, String errorCode) {
+        super(message); // Passes human-readable description to RuntimeException
+        this.errorCode = errorCode;
+    }
+
+    public String getErrorCode() {
+        return errorCode;
+    }
+}
