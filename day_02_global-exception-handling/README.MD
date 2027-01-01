@@ -36,5 +36,3 @@ Implemented a centralized exception interceptor using `@RestControllerAdvice` to
     "price": "Product price must be at least 1"
   }
 }
-```
-Rea
