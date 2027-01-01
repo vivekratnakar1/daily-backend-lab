@@ -1,0 +1,23 @@
+package com.vivek.lab.exception;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
+/**
+ * Data Transfer Object (DTO) for incoming product creation requests.
+ * Declarative Bean Validation annotations prevent invalid payloads from reaching the service layer.
+ */
+public class ProductRequest {
+
+    @NotBlank(message = "Product name must not be blank")
+    private String name;
+
+    @Min(value = 1, message = "Product price must be at least 1")
+    private double price;
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public double getPrice() { return price; }
+    public void setPrice(double price) { this.price = price; }
+}
